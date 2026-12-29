@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#04142b">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>مؤسسة زاد رحيل الشرعية</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="manifest" id="pwa-manifest">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#1d4ed8', 700: '#0a2d5a', 900: '#04142b' },
+                        gold: { 100: '#fbf3d5', 200: '#f5e4a8', 300: '#edd17c', 400: '#e2bd56', 500: '#cfa135', 600: '#b38620' }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Cairo', system-ui, -apple-system, sans-serif; }
+        .fade-in { animation: fadeIn 0.25s ease-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 min-h-screen flex flex-col">
+    <header class="bg-primary-900 border-b-2 border-gold-500 sticky top-0 z-40 shadow-md">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 cursor-pointer select-none" onclick="handleBrandIconClick()" title="مؤسسة زاد رحيل الشرعية">
+                <div class="w-12 h-12 rounded-2xl bg-primary-700 border border-gold-400/60 flex items-center justify-center text-gold-300 shadow-md shrink-0">
+                    <i class="fa-solid fa-book-open text-xl"></i>
+                </div>
+                <div>
+                    <h1 id="brand-title" class="font-bold text-lg text-gold-100 leading-tight">مؤسسة زاد رحيل الشرعية</h1>
+                    <p id="brand-subtitle" class="text-xs text-gold-300/80 hidden sm:block">منصة الأسئلة والأجوبة للدورات التعليمية</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 sm:gap-3">
+                <span id="sync-status" class="hidden sm:inline-flex items-center gap-1.5 text-xs px-3 py-1.5 rounded-lg bg-primary-700 text-gold-200 border border-gold-500/30">
+                    <i class="fa-solid fa-cloud text-gold-400"></i> جاري المزامنة...
+                </span>
+
+                <!-- Student Notifications -->
+                <div id="notif-container" class="relative">
+                    <button onclick="toggleNotifications()" class="relative p-2.5 rounded-xl bg-primary-700 hover:bg-primary-600 text-gold-300 border border-gold-500/30 transition-colors" title="الإشعارات">
+                        <i class="fa-regular fa-bell text-lg"></i>
+                        <span id="notif-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 bg-gold-500 text-primary-900 text-xs font-bold rounded-full flex items-center justify-center">0</span>
+                    </button>
+                    <div id="notif-dropdown" class="hidden absolute left-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-slate-100 overflow-hidden z-50">
+                        <div class="p-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                            <span class="font-bold text-sm text-slate-800">الإشعارات</span>
+                            <button onclick="markAllNotificationsRead()" class="text-xs text-primary-600 hover:text-primary-700 font-medium">تحديد الكل كمقروء</button>
+                        </div>
+                        <div id="notif-list" class="max-h-72 overflow-y-auto divide-y divide-slate-100"></div>
+                    </div>
+                </div>
+
+                <!-- Admin Controls -->
+                <div id="admin-header-controls" class="hidden items-center gap-2 flex-wrap">
+                    <button id="install-app-btn" onclick="triggerInstallPWA()" class="hidden px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-emerald-500 hover:bg-emerald-400 text-white transition-all">
+                        <i class="fa-solid fa-download ml-1"></i> تثبيت التطبيق
+                    </button>
+                    <button onclick="syncNow()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-primary-700 hover:bg-primary-600 text-gold-200 border border-gold-500/40 transition-all" title="مزامنة الآن">
+                        <i class="fa-solid fa-rotate ml-1"></i> مزامنة
+                    </button>
+                    <button onclick="openCloudConfigModal()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-primary-700 hover:bg-primary-600 text-gold-200 border border-gold-500/40 transition-all" title="إعداد قناة/سحابة مخصصة">
+                        <i class="fa-solid fa-cloud-arrow-up ml-1"></i> السحابة
+                    </button>
+                    <button onclick="toggleStudentPreview()" id="preview-toggle-btn" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-primary-600 hover:bg-primary-500 text-white transition-all">
+                        <i class="fa-solid fa-users ml-1"></i> معاينة الطلاب
+                    </button>
+                    <button onclick="copyStudentLink()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-gold-500 hover:bg-gold-400 text-primary-900 transition-all">
+                        <i class="fa-solid fa-link ml-1"></i> نسخ رابط الطلاب
+                    </button>
+                    <button onclick="logoutAdminPortal()" class="px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 transition-all">
+                        <i class="fa-solid fa-right-from-bracket ml-1"></i> خروج
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Toast Container -->
+    <div id="toast-container" class="fixed bottom-5 left-5 z-50 flex flex-col gap-2"></div>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+        <!-- STUDENT PORTAL -->
+        <div id="student-view" class="fade-in">
+            <div id="courses-grid-view">
+                <div class="mb-8 text-center sm:text-right flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+                    <div>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2">أقسام الدورات المتوفرة</h2>
+                        <p class="text-slate-600">اختر الدورة لتصفح الأسئلة المجاب عنها، أو اطرح سؤالك ليصلك إشعار عند الإجابة.</p>
+                    </div>
+                    <button onclick="openAskModal()" class="bg-primary-900 hover:bg-primary-700 text-gold-100 border border-gold-500/50 font-bold px-5 py-2.5 rounded-xl shadow-sm transition-all inline-flex items-center justify-center gap-2 shrink-0">
+                        <i class="fa-solid fa-paper-plane text-gold-400"></i> إرسال سؤال جديد
+                    </button>
+                </div>
+                <div id="courses-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+            </div>
+
+            <div id="course-detail-view" class="hidden fade-in">
+                <button onclick="goHome()" class="mb-5 inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-primary-700 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+                    <i class="fa-solid fa-arrow-right"></i> العودة إلى جميع الدورات
+                </button>
+                <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200 shadow-sm mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div class="flex items-center gap-4">
+                        <div id="detail-course-icon" class="w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shrink-0"></div>
+                        <div>
+                            <h2 id="detail-course-title" class="text-2xl font-extrabold text-primary-900"></h2>
+                            <p id="detail-course-desc" class="text-slate-600 text-sm mt-1"></p>
+                        </div>
+                    </div>
+                    <button onclick="openAskModal()" class="shrink-0 bg-gradient-to-l from-primary-600 to-primary-900 text-gold-100 border border-gold-500/50 font-bold px-6 py-3 rounded-xl shadow-md flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-gold-400"></i> أرسل سؤالاً في هذه الدورة
+                    </button>
+                </div>
+                <div class="relative mb-6">
+                    <i class="fa-solid fa-magnifying-glass absolute right-4 top-1/2 -translate-y-1/2 text-slate-400"></i>
+                    <input type="text" id="search-qa" oninput="renderCourseQuestions()" placeholder="ابحث في الأسئلة المجاب عنها..." class="w-full bg-white border border-slate-200 rounded-2xl py-3.5 pr-11 pl-4 focus:outline-none focus:ring-2 focus:ring-primary-500 shadow-sm">
+                </div>
+                <div id="course-qa-list" class="space-y-4"></div>
+            </div>
+        </div>
+
+        <!-- ADMIN PORTAL LOCK SCREEN -->
+        <div id="admin-lock-view" class="hidden max-w-md mx-auto my-12 bg-white rounded-3xl p-8 border border-slate-200 shadow-lg fade-in">
+            <div class="text-center mb-6">
+                <div class="w-14 h-14 rounded-2xl bg-primary-900 text-gold-400 flex items-center justify-center text-2xl mx-auto mb-3">
+                    <i class="fa-solid fa-shield-halved"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold text-primary-900">بوابة المعلم الخاصة</h2>
+                <p class="text-sm text-slate-500 mt-1">أدخل رمز الدخول للوصول إلى لوحة التحكم.</p>
+            </div>
+            <form onsubmit="verifyAdminPortalLogin(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">رمز الدخول</label>
+                    <input type="password" id="portal-password-input" required placeholder="••••••" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 text-center tracking-widest focus:outline-none focus:ring-2 focus:ring-primary-500">
+                </div>
+                <button type="submit" class="w-full bg-primary-900 hover:bg-primary-700 text-gold-100 font-bold py-3 rounded-xl shadow-md transition-all">دخول لوحة المعلم</button>
+                <button type="button" onclick="logoutAdminPortal()" class="w-full bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-2.5 rounded-xl transition-all">العودة لبوابة الطلاب</button>
+            </form>
+        </div>
+
+        <!-- ADMIN PORTAL DASHBOARD -->
+        <div id="admin-view" class="hidden fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">لوحة إدارة المعلم</h2>
+                    <p class="text-slate-600 text-sm mt-1">المزامنة السحابية التلقائية مفعّلة لجميع الأجهزة (هاتفك وهواتف الطلاب).</p>
+                </div>
+                <button onclick="openAddCourseModal()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-5 py-2.5 rounded-xl shadow-sm inline-flex items-center gap-2">
+                    <i class="fa-solid fa-plus"></i> إضافة دورة جديدة
+                </button>
+            </div>
+
+            <div class="flex gap-2 border-b border-slate-200 mb-6 overflow-x-auto pb-1">
+                <button id="tab-pending" onclick="switchAdminTab('pending')" class="px-5 py-2.5 rounded-t-xl font-bold text-sm border-b-2 border-primary-600 text-primary-700 bg-primary-50/50 whitespace-nowrap">
+                    بانتظار الإجابة <span id="tab-pending-count" class="mr-1 px-2 py-0.5 text-xs bg-amber-500 text-white rounded-full">0</span>
+                </button>
+                <button id="tab-answered" onclick="switchAdminTab('answered')" class="px-5 py-2.5 rounded-t-xl font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+                    الأسئلة المنشورة
+                </button>
+                <button id="tab-courses" onclick="switchAdminTab('courses')" class="px-5 py-2.5 rounded-t-xl font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap">
+                    إدارة الدورات
+                </button>
+            </div>
+
+            <div id="admin-questions-list" class="space-y-4"></div>
+        </div>
+    </main>
+
+    <!-- Ask Question Modal -->
+    <div id="ask-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-xl font-extrabold text-slate-900">طرح سؤال جديد</h3>
+                <button onclick="closeAskModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitStudentQuestion(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">الدورة</label>
+                    <select id="ask-course-select" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5"></select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">الاسم (اختياري)</label>
+                    <input type="text" id="ask-student-name" placeholder="مثال: أحمد" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">نص السؤال</label>
+                    <textarea id="ask-question-text" required rows="4" placeholder="اكتب سؤالك هنا..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 resize-none"></textarea>
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="submit" class="flex-1 bg-primary-600 hover:bg-primary-700 text-white font-bold py-3 rounded-xl">إرسال السؤال</button>
+                    <button type="button" onclick="closeAskModal()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Course Modal -->
+    <div id="add-course-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-5">
+                <h3 class="text-xl font-extrabold text-slate-900">إضافة دورة جديدة</h3>
+                <button onclick="closeAddCourseModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitNewCourse(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">اسم الدورة</label>
+                    <input type="text" id="new-course-name" required placeholder="مثال: دورة السيرة النبوية" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-1.5">وصف قصير</label>
+                    <input type="text" id="new-course-desc" required placeholder="وصف مختصر للدورة" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5">
+                </div>
+                <div class="pt-2 flex gap-3">
+                    <button type="submit" class="flex-1 bg-slate-900 hover:bg-slate-800 text-white font-bold py-3 rounded-xl">إضافة</button>
+                    <button type="button" onclick="closeAddCourseModal()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Cloud Config Modal -->
+    <div id="cloud-config-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl fade-in">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-xl font-extrabold text-slate-900">إعداد قناة المزامنة السحابية</h3>
+                <button onclick="closeCloudConfigModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3 leading-relaxed">
+                المنصة متصلة تلقائياً بقاعدة بيانات Firebase الخاصة بمشروعك (zadalrahel-17bdb). يمكنك تخصيص معرف القناة أو تعديل إعدادات Firebase عند الحاجة.
+            </p>
+            <label class="block text-xs font-bold text-slate-700 mb-1">معرف القناة المشتركة (للمعلم والطلاب)</label>
+            <input type="text" id="cloud-channel-input" dir="ltr" class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-mono mb-3">
+            <label class="block text-xs font-bold text-slate-700 mb-1">إعداد Firebase (JSON)</label>
+            <textarea id="cloud-config-input" rows="4" dir="ltr" placeholder='{"apiKey":"...","projectId":"..."}' class="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs font-mono"></textarea>
+            <div class="pt-4 flex gap-3">
+                <button onclick="saveCloudConfig()" class="flex-1 bg-primary-900 hover:bg-primary-700 text-gold-100 font-bold py-3 rounded-xl">حفظ وربط السحابة</button>
+                <button onclick="closeCloudConfigModal()" class="px-5 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-primary-900 border-t-2 border-gold-500 py-5 text-center text-sm text-gold-100/80 mt-auto">
+        <div class="max-w-6xl mx-auto px-4 flex items-center justify-center">
+            <p>زاد رحيل الشرعية &copy; 2026 - جميع الحقوق محفوظة</p>
+        </div>
+    </footer>
+
+    <!-- Cloud Sync + App Logic -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const ADMIN_PASSWORD = '0933254570';
+        const DEFAULT_CHANNEL_ID = 'zad-al-rahil-sharia-2026-main';
+        const CHANNEL_STORAGE_KEY = 'zad_al_rahil_channel_id';
+        const FIREBASE_STORAGE_KEY = 'zad_al_rahil_firebase_config';
+        const LOCAL_STORAGE_KEY = 'zad_al_rahil_platform_state_v1';
+        const SHARED_STATE_KEY = 'zad_al_rahil_shared_state_v1';
+
+        const DEFAULT_FIREBASE_CONFIG = {
+            apiKey: "AIzaSyBEHBKeSFmQ9lzZcHCa3-PHQyb2l6v4YuY",
+            authDomain: "zadalrahel-17bdb.firebaseapp.com",
+            projectId: "zadalrahel-17bdb",
+            storageBucket: "zadalrahel-17bdb.firebasestorage.app",
+            messagingSenderId: "188155155626",
+            appId: "1:188155155626:web:60215501e6743c1bd5acd3",
+            measurementId: "G-4KSQPBKRZZ"
+        };
+
+        const broadcastChannel = ('BroadcastChannel' in window) ? new BroadcastChannel('zad_al_rahil_sync_v1') : null;
+
+        function getChannelId() {
+            const urlChannel = new URLSearchParams(window.location.search).get('ch');
+            if (urlChannel && /^[a-zA-Z0-9_-]{4,64}$/.test(urlChannel)) {
+                try { localStorage.setItem(CHANNEL_STORAGE_KEY, urlChannel); } catch (_) {}
+                return urlChannel;
+            }
+            try {
+                return localStorage.getItem(CHANNEL_STORAGE_KEY) || DEFAULT_CHANNEL_ID;
+            } catch (_) {
+                return DEFAULT_CHANNEL_ID;
+            }
+        }
+
+        function getFirebaseConfigRaw() {
+            if (typeof __firebase_config !== 'undefined' && __firebase_config) return __firebase_config;
+            try {
+                if (window.name && window.name.startsWith('ZAD_CFG:')) return window.name.slice(8);
+            } catch (_) {}
+            try {
+                const stored = localStorage.getItem(FIREBASE_STORAGE_KEY);
+                if (stored) return stored;
+            } catch (_) {}
+            return JSON.stringify(DEFAULT_FIREBASE_CONFIG);
+        }
+
+        function getCloudDocPath() {
+            return ['artifacts', getChannelId(), 'public', 'data', 'platform_state', 'state'];
+        }
+
+        function readLocalState() {
+            try {
+                const raw = localStorage.getItem(LOCAL_STORAGE_KEY) || localStorage.getItem(SHARED_STATE_KEY);
+                if (!raw) return null;
+                const parsed = JSON.parse(raw);
+                return parsed && typeof parsed === 'object' ? parsed : null;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function writeLocalState(data) {
+            try {
+                const serialized = JSON.stringify(data);
+                localStorage.setItem(LOCAL_STORAGE_KEY, serialized);
+                localStorage.setItem(SHARED_STATE_KEY, serialized);
+                if (broadcastChannel) {
+                    broadcastChannel.postMessage({ type: 'STATE_UPDATED', payload: data });
+                }
+            } catch (_) {}
+        }
+
+        let deferredInstallPrompt = null;
+        let isAdminPortal = new URLSearchParams(window.location.search).get('mode') === 'admin';
+
+        function setupDynamicManifest() {
+            const manifestLink = document.getElementById('pwa-manifest');
+            if (!manifestLink) return;
+            if (!isAdminPortal) {
+                manifestLink.removeAttribute('href');
+                return;
+            }
+            const svgIcon = encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="40" fill="#04142b"/><circle cx="96" cy="96" r="64" fill="none" stroke="#cfa135" stroke-width="8"/><text x="96" y="114" font-size="64" text-anchor="middle" fill="#edd17c" font-family="sans-serif">ز</text></svg>`);
+            const manifest = {
+                name: 'إدارة زاد رحيل',
+                short_name: 'إدارة زاد رحيل',
+                start_url: `./?mode=admin&ch=${encodeURIComponent(getChannelId())}`,
+                scope: './',
+                display: 'standalone',
+                background_color: '#04142b',
+                theme_color: '#04142b',
+                dir: 'rtl',
+                lang: 'ar',
+                icons: [{ src: `data:image/svg+xml,${svgIcon}`, sizes: '192x192', type: 'image/svg+xml', purpose: 'any maskable' }]
+            };
+            const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+            manifestLink.href = URL.createObjectURL(blob);
+        }
+
+        function registerServiceWorker() {
+            if (!isAdminPortal || !('serviceWorker' in navigator)) return;
+            const swCode = `
+                const CACHE_NAME = 'zad-al-rahil-admin-v4';
+                self.addEventListener('install', (e) => { self.skipWaiting(); });
+                self.addEventListener('activate', (e) => {
+                    e.waitUntil(
+                        caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))))
+                            .then(() => self.clients.claim())
+                    );
+                });
+                self.addEventListener('fetch', (e) => {
+                    if (e.request.method !== 'GET') return;
+                    e.respondWith(
+                        fetch(e.request).then((res) => {
+                            const copy = res.clone();
+                            caches.open(CACHE_NAME).then((c) => c.put(e.request, copy));
+                            return res;
+                        }).catch(() => caches.match(e.request))
+                    );
+                });
+            `;
+            const swBlob = new Blob([swCode], { type: 'application/javascript' });
+            navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(() => {});
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            if (!isAdminPortal) return;
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            document.getElementById('install-app-btn')?.classList.remove('hidden');
+        });
+
+        window.triggerInstallPWA = async () => {
+            if (!deferredInstallPrompt) {
+                showToast('استخدم خيار "إضافة إلى الشاشة الرئيسية" من المتصفح.', 'info');
+                return;
+            }
+            deferredInstallPrompt.prompt();
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice.outcome === 'accepted') showToast('تم تثبيت تطبيق المعلم بنجاح', 'success');
+            deferredInstallPrompt = null;
+            document.getElementById('install-app-btn')?.classList.add('hidden');
+        };
+
+        setupDynamicManifest();
+        registerServiceWorker();
+
+        let state = {
+            courses: [],
+            questions: [],
+            notifications: [],
+            updatedAt: 0
+        };
+
+        let isAdminAuthenticated = false;
+        let isStudentPreviewMode = false;
+        let brandTapCount = 0;
+        let brandTapTimer = null;
+        let currentCourseId = null;
+        let currentAdminTab = 'pending';
+        let db = null;
+        let cloudDocRef = null;
+        let cloudEnabled = false;
+        let cloudConfigObj = null;
+        let unsubscribeSnapshot = null;
+
+        function normalizeState(raw) {
+            if (!raw || typeof raw !== 'object') return null;
+            return {
+                courses: Array.isArray(raw.courses) ? raw.courses : [],
+                questions: Array.isArray(raw.questions) ? raw.questions : [],
+                notifications: Array.isArray(raw.notifications) ? raw.notifications : [],
+                updatedAt: Number(raw.updatedAt || 0)
+            };
+        }
+
+        function mergeStates(a, b) {
+            const left = normalizeState(a) || { courses: [], questions: [], notifications: [], updatedAt: 0 };
+            const right = normalizeState(b) || { courses: [], questions: [], notifications: [], updatedAt: 0 };
+
+            const courseMap = new Map();
+            [...left.courses, ...right.courses].forEach(c => { if (c && c.id) courseMap.set(c.id, c); });
+
+            const questionMap = new Map();
+            [...left.questions, ...right.questions].forEach(q => {
+                if (!q || !q.id) return;
+                const existing = questionMap.get(q.id);
+                if (!existing || (existing.status !== 'answered' && q.status === 'answered')) {
+                    questionMap.set(q.id, q);
+                }
+            });
+
+            const notifMap = new Map();
+            [...left.notifications, ...right.notifications].forEach(n => { if (n && n.id) notifMap.set(n.id, n); });
+
+            return {
+                courses: Array.from(courseMap.values()),
+                questions: Array.from(questionMap.values()),
+                notifications: Array.from(notifMap.values()),
+                updatedAt: Math.max(left.updatedAt, right.updatedAt, Date.now())
+            };
+        }
+
+        function getFirestoreRestUrl() {
+            if (!cloudConfigObj || !cloudConfigObj.projectId) return null;
+            const path = getCloudDocPath().join('/');
+            const keyParam = cloudConfigObj.apiKey ? `?key=${encodeURIComponent(cloudConfigObj.apiKey)}` : '';
+            return `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(cloudConfigObj.projectId)}/databases/(default)/documents/${path}${keyParam}`;
+        }
+
+        function toFirestoreValue(val) {
+            if (val === null || val === undefined) return { nullValue: null };
+            if (typeof val === 'boolean') return { booleanValue: val };
+            if (typeof val === 'number') return Number.isInteger(val) ? { integerValue: String(val) } : { doubleValue: val };
+            if (typeof val === 'string') return { stringValue: val };
+            if (Array.isArray(val)) return { arrayValue: { values: val.map(toFirestoreValue) } };
+            if (typeof val === 'object') {
+                const fields = {};
+                Object.keys(val).forEach((k) => { fields[k] = toFirestoreValue(val[k]); });
+                return { mapValue: { fields } };
+            }
+            return { stringValue: String(val) };
+        }
+
+        function fromFirestoreValue(fv) {
+            if (!fv || typeof fv !== 'object') return null;
+            if ('nullValue' in fv) return null;
+            if ('booleanValue' in fv) return fv.booleanValue;
+            if ('integerValue' in fv) return Number(fv.integerValue);
+            if ('doubleValue' in fv) return fv.doubleValue;
+            if ('stringValue' in fv) return fv.stringValue;
+            if ('arrayValue' in fv) return (fv.arrayValue.values || []).map(fromFirestoreValue);
+            if ('mapValue' in fv) {
+                const obj = {};
+                const fields = fv.mapValue.fields || {};
+                Object.keys(fields).forEach((k) => { obj[k] = fromFirestoreValue(fields[k]); });
+                return obj;
+            }
+            return null;
+        }
+
+        async function pushStateRest() {
+            const url = getFirestoreRestUrl();
+            if (!url) return false;
+            try {
+                const body = {
+                    fields: {
+                        courses: toFirestoreValue(state.courses),
+                        questions: toFirestoreValue(state.questions),
+                        notifications: toFirestoreValue(state.notifications),
+                        updatedAt: { integerValue: String(state.updatedAt || Date.now()) }
+                    }
+                };
+                const res = await fetch(url, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(body)
+                });
+                return res.ok;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        async function pullStateRest() {
+            const url = getFirestoreRestUrl();
+            if (!url) return null;
+            try {
+                const res = await fetch(url, { cache: 'no-store' });
+                if (!res.ok) return null;
+                const json = await res.json();
+                const fields = json && json.fields;
+                if (!fields) return null;
+                return normalizeState({
+                    courses: fields.courses ? fromFirestoreValue(fields.courses) : [],
+                    questions: fields.questions ? fromFirestoreValue(fields.questions) : [],
+                    notifications: fields.notifications ? fromFirestoreValue(fields.notifications) : [],
+                    updatedAt: fields.updatedAt ? fromFirestoreValue(fields.updatedAt) : 0
+                });
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function setSyncStatus(text, isCloud) {
+            const el = document.getElementById('sync-status');
+            if (!el) return;
+            el.innerHTML = `<i class="fa-solid ${isCloud ? 'fa-cloud-check text-emerald-300' : 'fa-hard-drive text-gold-400'}"></i> ${text}`;
+        }
+
+        async function initCloudAndState() {
+            const localSaved = normalizeState(readLocalState());
+            if (localSaved) {
+                state = localSaved;
+            }
+
+            currentCourseId = null;
+            document.getElementById('courses-grid-view')?.classList.remove('hidden');
+            document.getElementById('course-detail-view')?.classList.add('hidden');
+            setupPortalLayout();
+            setSyncStatus('جاري المزامنة...', false);
+            renderAllViews();
+
+            if (typeof unsubscribeSnapshot === 'function') {
+                unsubscribeSnapshot();
+                unsubscribeSnapshot = null;
+            }
+
+            const rawConfig = getFirebaseConfigRaw();
+            if (!rawConfig) {
+                setSyncStatus('محفوظ محلياً فقط', false);
+                return;
+            }
+
+            try {
+                cloudConfigObj = JSON.parse(rawConfig);
+                const app = initializeApp(cloudConfigObj, 'zad_' + getChannelId());
+                const auth = getAuth(app);
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+                db = getFirestore(app);
+                cloudDocRef = doc(db, ...getCloudDocPath());
+                cloudEnabled = true;
+
+                const snap = await getDoc(cloudDocRef);
+                if (snap.exists()) {
+                    state = mergeStates(state, snap.data());
+                    writeLocalState(state);
+                    renderAllViews();
+                } else {
+                    await setDoc(cloudDocRef, state);
+                }
+
+                unsubscribeSnapshot = onSnapshot(cloudDocRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        state = mergeStates(state, docSnap.data());
+                        writeLocalState(state);
+                        renderAllViews();
+                        setSyncStatus('متصل بـ Firebase', true);
+                    }
+                });
+
+                setSyncStatus('متصل بـ Firebase', true);
+            } catch (err) {
+                console.error('Firebase SDK init fallback:', err);
+                cloudEnabled = false;
+                const restData = await pullStateRest();
+                if (restData) {
+                    state = mergeStates(state, restData);
+                    writeLocalState(state);
+                    renderAllViews();
+                    setSyncStatus('متصل بـ Firebase (REST)', true);
+                } else {
+                    setSyncStatus('تحقق من قواعد Firestore', false);
+                }
+            }
+        }
+
+        window.syncNow = async () => {
+            setSyncStatus('جاري المزامنة...', false);
+            if (cloudEnabled && cloudDocRef) {
+                try {
+                    const snap = await getDoc(cloudDocRef);
+                    if (snap.exists()) state = mergeStates(state, snap.data());
+                    await setDoc(cloudDocRef, state);
+                    writeLocalState(state);
+                    renderAllViews();
+                    setSyncStatus('متصل بـ Firebase', true);
+                    showToast('تمت المزامنة مع Firebase', 'success');
+                    return;
+                } catch (_) {}
+            }
+            const restData = await pullStateRest();
+            if (restData) state = mergeStates(state, restData);
+            const ok = await pushStateRest();
+            writeLocalState(state);
+            renderAllViews();
+            if (ok || restData) {
+                setSyncStatus('متصل بـ Firebase (REST)', true);
+                showToast('تمت المزامنة مع جميع الأجهزة', 'success');
+            } else {
+                setSyncStatus('تعذر الاتصال السحابي', false);
+                showToast('تأكد من تفعيل Firestore في وضع الاختبار', 'error');
+            }
+        };
+
+        if (broadcastChannel) {
+            broadcastChannel.onmessage = (event) => {
+                if (event.data && event.data.type === 'STATE_UPDATED' && event.data.payload) {
+                    state = mergeStates(state, event.data.payload);
+                    renderAllViews();
+                }
+            };
+        }
+
+        window.addEventListener('storage', (event) => {
+            if (event.key === LOCAL_STORAGE_KEY || event.key === SHARED_STATE_KEY) {
+                const updated = readLocalState();
+                if (!updated) return;
+                state = mergeStates(state, updated);
+                renderAllViews();
+            }
+        });
+
+        async function persistState() {
+            state.updatedAt = Date.now();
+            writeLocalState(state);
+            renderAllViews();
+
+            if (cloudEnabled && cloudDocRef) {
+                try {
+                    await setDoc(cloudDocRef, state);
+                    setSyncStatus('متصل بـ Firebase', true);
+                    return true;
+                } catch (_) {}
+            }
+
+            const restOk = await pushStateRest();
+            if (restOk) {
+                setSyncStatus('متصل بـ Firebase (REST)', true);
+                return true;
+            }
+
+            setSyncStatus('محفوظ محلياً', false);
+            return false;
+        }
+
+        function renderAllViews() {
+            renderCoursesGrid();
+            if (currentCourseId) {
+                renderCourseQuestions();
+            }
+            renderNotifications();
+            updateBadges();
+
+            if (isAdminPortal && isAdminAuthenticated && !isStudentPreviewMode) {
+                if (currentAdminTab === 'courses') {
+                    renderAdminCourses();
+                } else {
+                    renderAdminQuestions();
+                }
+            }
+        }
+
+        function setupPortalLayout() {
+            const studentView = document.getElementById('student-view');
+            const adminLockView = document.getElementById('admin-lock-view');
+            const adminView = document.getElementById('admin-view');
+            const notifContainer = document.getElementById('notif-container');
+            const adminControls = document.getElementById('admin-header-controls');
+            const brandTitle = document.getElementById('brand-title');
+            const brandSubtitle = document.getElementById('brand-subtitle');
+            const previewBtn = document.getElementById('preview-toggle-btn');
+
+            if (isAdminPortal && isAdminAuthenticated && isStudentPreviewMode) {
+                brandTitle.textContent = 'معاينة الطلاب - مؤسسة زاد رحيل الشرعية';
+                brandSubtitle.textContent = 'أنت تتصفح بوابة الطلاب مع بقاء صلاحيات الإدارة';
+                if (previewBtn) previewBtn.innerHTML = '<i class="fa-solid fa-sliders ml-1"></i> العودة للتحكم';
+                notifContainer.classList.remove('hidden');
+                adminLockView.classList.add('hidden');
+                adminView.classList.add('hidden');
+                studentView.classList.remove('hidden');
+                adminControls.classList.remove('hidden');
+                adminControls.classList.add('flex');
+                return;
+            }
+
+            if (isAdminPortal) {
+                brandTitle.textContent = 'بوابة المعلم - مؤسسة زاد رحيل الشرعية';
+                brandSubtitle.textContent = 'لوحة التحكم المنفصلة لإدارة الدورات والأسئلة';
+                if (previewBtn) previewBtn.innerHTML = '<i class="fa-solid fa-users ml-1"></i> معاينة الطلاب';
+                notifContainer.classList.add('hidden');
+                studentView.classList.add('hidden');
+                if (isAdminAuthenticated) {
+                    adminLockView.classList.add('hidden');
+                    adminView.classList.remove('hidden');
+                    adminControls.classList.remove('hidden');
+                    adminControls.classList.add('flex');
+                } else {
+                    adminLockView.classList.remove('hidden');
+                    adminView.classList.add('hidden');
+                    adminControls.classList.add('hidden');
+                    adminControls.classList.remove('flex');
+                }
+            } else {
+                brandTitle.textContent = 'مؤسسة زاد رحيل الشرعية';
+                brandSubtitle.textContent = 'منصة الأسئلة والأجوبة للدورات التعليمية';
+                notifContainer.classList.remove('hidden');
+                adminLockView.classList.add('hidden');
+                adminView.classList.add('hidden');
+                adminControls.classList.add('hidden');
+                adminControls.classList.remove('flex');
+                studentView.classList.remove('hidden');
+            }
+        }
+
+        window.handleBrandIconClick = () => {
+            if (isAdminPortal) {
+                if (isAdminAuthenticated) {
+                    isStudentPreviewMode = false;
+                    setupPortalLayout();
+                    renderAllViews();
+                }
+                return;
+            }
+
+            brandTapCount += 1;
+            clearTimeout(brandTapTimer);
+            brandTapTimer = setTimeout(() => { brandTapCount = 0; }, 900);
+
+            if (brandTapCount >= 3) {
+                brandTapCount = 0;
+                openAdminLockModal();
+            } else {
+                goHome();
+            }
+        };
+
+        window.openAdminLockModal = () => {
+            isAdminPortal = true;
+            isStudentPreviewMode = false;
+            setupDynamicManifest();
+            setupPortalLayout();
+            const input = document.getElementById('portal-password-input');
+            if (input) { input.value = ''; input.focus(); }
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        window.verifyAdminPortalLogin = (e) => {
+            e.preventDefault();
+            const pass = document.getElementById('portal-password-input').value;
+            if (pass === ADMIN_PASSWORD) {
+                isAdminAuthenticated = true;
+                isStudentPreviewMode = false;
+                setupPortalLayout();
+                renderAllViews();
+                showToast('تم الدخول إلى لوحة المعلم', 'success');
+            } else {
+                showToast('رمز الدخول غير صحيح', 'error');
+            }
+        };
+
+        window.toggleStudentPreview = () => {
+            if (!isAdminAuthenticated) return;
+            isStudentPreviewMode = !isStudentPreviewMode;
+            setupPortalLayout();
+            renderAllViews();
+        };
+
+        window.copyStudentLink = () => {
+            const ch = getChannelId();
+            const url = `${window.location.origin}${window.location.pathname}?ch=${encodeURIComponent(ch)}`;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(url).then(() => showToast('تم نسخ رابط الطلاب', 'success')).catch(() => fallbackCopy(url));
+            } else {
+                fallbackCopy(url);
+            }
+        };
+
+        function fallbackCopy(text) {
+            const temp = document.createElement('textarea');
+            temp.value = text;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            temp.remove();
+            showToast('تم نسخ رابط الطلاب', 'success');
+        }
+
+        window.goHome = () => {
+            currentCourseId = null;
+            document.getElementById('courses-grid-view').classList.remove('hidden');
+            document.getElementById('course-detail-view').classList.add('hidden');
+            renderCoursesGrid();
+        };
+
+        window.openCourse = (courseId, silent = false) => {
+            const course = state.courses.find(c => c.id === courseId);
+            if (!course) return;
+            currentCourseId = courseId;
+            document.getElementById('courses-grid-view').classList.add('hidden');
+            document.getElementById('course-detail-view').classList.remove('hidden');
+            document.getElementById('detail-course-title').textContent = course.name;
+            document.getElementById('detail-course-desc').textContent = course.desc;
+            const iconEl = document.getElementById('detail-course-icon');
+            iconEl.className = `w-16 h-16 rounded-2xl flex items-center justify-center text-3xl shrink-0 ${course.color}`;
+            iconEl.innerHTML = `<i class="fa-solid ${course.icon}"></i>`;
+            renderCourseQuestions();
+            if (!silent) window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+
+        function renderCoursesGrid() {
+            const grid = document.getElementById('courses-grid');
+            if (!state.courses.length) {
+                grid.innerHTML = `<div class="col-span-full bg-white rounded-3xl p-10 text-center border border-slate-200 text-slate-500">لا توجد دورات متاحة حالياً.</div>`;
+                return;
+            }
+            grid.innerHTML = state.courses.map(c => {
+                const count = state.questions.filter(q => q.courseId === c.id && q.status === 'answered').length;
+                return `
+                    <div onclick="openCourse('${c.id}')" class="bg-white rounded-3xl p-6 border border-slate-200 hover:border-gold-500 shadow-sm hover:shadow-md transition-all cursor-pointer flex flex-col justify-between group">
+                        <div>
+                            <div class="w-14 h-14 rounded-2xl ${c.color} flex items-center justify-center text-2xl mb-4"><i class="fa-solid ${c.icon}"></i></div>
+                            <h3 class="text-xl font-extrabold text-primary-900 mb-2">${escapeHTML(c.name)}</h3>
+                            <p class="text-sm text-slate-600 mb-4">${escapeHTML(c.desc)}</p>
+                        </div>
+                        <div class="pt-4 border-t border-slate-100 flex items-center justify-between text-xs font-bold">
+                            <span class="bg-primary-50 text-primary-700 px-3 py-1 rounded-lg">${count} سؤال مجاب عنه</span>
+                            <span class="text-primary-900 group-hover:text-gold-600">دخول <i class="fa-solid fa-arrow-left"></i></span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.renderCourseQuestions = () => {
+            const list = document.getElementById('course-qa-list');
+            const query = (document.getElementById('search-qa').value || '').trim().toLowerCase();
+            const filtered = state.questions.filter(q =>
+                q.courseId === currentCourseId && q.status === 'answered' &&
+                (q.text.toLowerCase().includes(query) || (q.answer || '').toLowerCase().includes(query))
+            );
+            if (!filtered.length) {
+                list.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-slate-500">لا توجد أسئلة مطابقة حالياً.</div>`;
+                return;
+            }
+            list.innerHTML = filtered.map(q => `
+                <div class="bg-white rounded-2xl p-5 sm:p-6 border border-slate-200 shadow-sm">
+                    <div class="flex items-start gap-3 mb-3">
+                        <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center font-bold shrink-0">س</div>
+                        <div>
+                            <h4 class="font-bold text-lg text-slate-900">${escapeHTML(q.text)}</h4>
+                            <div class="text-xs text-slate-400 mt-1">بواسطة: ${escapeHTML(q.studentName || 'طالب')} • ${q.createdAt || ''}</div>
+                        </div>
+                    </div>
+                    <div class="flex items-start gap-3 bg-primary-50/70 p-4 rounded-xl border border-primary-100">
+                        <div class="w-9 h-9 rounded-xl bg-primary-600 text-white flex items-center justify-center font-bold shrink-0">ج</div>
+                        <p class="text-slate-800 leading-relaxed whitespace-pre-line">${escapeHTML(q.answer)}</p>
+                    </div>
+                </div>
+            `).join('');
+        };
+
+        window.openAskModal = () => {
+            const select = document.getElementById('ask-course-select');
+            if (!state.courses.length) {
+                showToast('أضف دورة أولاً من لوحة المعلم ليتمكن الطلاب من اختيارها.', 'info');
+                return;
+            }
+            select.innerHTML = state.courses.map(c => `<option value="${c.id}" ${c.id === currentCourseId ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('');
+            document.getElementById('ask-question-text').value = '';
+            document.getElementById('ask-modal').classList.remove('hidden');
+        };
+        window.closeAskModal = () => document.getElementById('ask-modal').classList.add('hidden');
+
+        window.submitStudentQuestion = async (e) => {
+            e.preventDefault();
+            const courseId = document.getElementById('ask-course-select').value;
+            const studentName = document.getElementById('ask-student-name').value.trim() || 'طالب';
+            const text = document.getElementById('ask-question-text').value.trim();
+            if (!text || !courseId) return;
+
+            state.questions.unshift({
+                id: 'q' + Date.now(), courseId, studentName, text, answer: '', status: 'pending', createdAt: 'الآن', answeredAt: null
+            });
+            closeAskModal();
+            const synced = await persistState();
+            if (synced) {
+                showToast('تم إرسال سؤالك ووصوله للمعلم بنجاح.', 'success');
+            } else {
+                showToast('تم حفظ السؤال محلياً وسيُزامَن عند توفر الشبكة.', 'info');
+            }
+        };
+
+        window.logoutAdminPortal = () => {
+            isAdminAuthenticated = false;
+            isStudentPreviewMode = false;
+            isAdminPortal = false;
+            setupPortalLayout();
+            renderAllViews();
+        };
+
+        window.switchAdminTab = (tab) => {
+            currentAdminTab = tab;
+            ['pending', 'answered', 'courses'].forEach((t) => {
+                const el = document.getElementById(`tab-${t}`);
+                if (!el) return;
+                el.className = t === tab
+                    ? 'px-5 py-2.5 rounded-t-xl font-bold text-sm border-b-2 border-primary-600 text-primary-700 bg-primary-50/50 whitespace-nowrap'
+                    : 'px-5 py-2.5 rounded-t-xl font-bold text-sm border-b-2 border-transparent text-slate-500 hover:text-slate-800 whitespace-nowrap';
+            });
+            renderAllViews();
+        };
+
+        window.openAddCourseModal = () => {
+            document.getElementById('new-course-name').value = '';
+            document.getElementById('new-course-desc').value = '';
+            document.getElementById('add-course-modal').classList.remove('hidden');
+        };
+        window.closeAddCourseModal = () => document.getElementById('add-course-modal').classList.add('hidden');
+
+        window.deleteQuestion = async (qId) => {
+            state.questions = state.questions.filter(q => q.id !== qId);
+            await persistState();
+            showToast('تم حذف السؤال.', 'info');
+        };
+
+        function renderAdminCourses() {
+            const list = document.getElementById('admin-questions-list');
+            if (!state.courses.length) {
+                list.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-slate-500">لا توجد دورات حالياً.</div>`;
+                return;
+            }
+            list.innerHTML = state.courses.map(c => `
+                <div class="bg-white rounded-2xl p-5 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <h4 class="font-bold text-lg text-slate-900">${escapeHTML(c.name)}</h4>
+                        <p class="text-sm text-slate-500">${escapeHTML(c.desc)}</p>
+                    </div>
+                    <button onclick="deleteCourse('${c.id}')" class="px-4 py-2 text-sm font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 rounded-xl shrink-0">
+                        <i class="fa-regular fa-trash-can ml-1"></i> حذف الدورة
+                    </button>
+                </div>
+            `).join('');
+        }
+
+        window.deleteCourse = async (courseId) => {
+            state.courses = state.courses.filter(c => c.id !== courseId);
+            state.questions = state.questions.filter(q => q.courseId !== courseId);
+            state.notifications = state.notifications.filter(n => n.courseId !== courseId);
+            await persistState();
+            showToast('تم حذف الدورة وحفظ التحديث.', 'info');
+        };
+
+        function renderAdminQuestions() {
+            const list = document.getElementById('admin-questions-list');
+            const filtered = state.questions.filter(q => q.status === currentAdminTab);
+            if (!filtered.length) {
+                list.innerHTML = `<div class="bg-white rounded-3xl p-10 text-center border border-slate-200 text-slate-500">لا توجد أسئلة في هذا القسم.</div>`;
+                return;
+            }
+            if (currentAdminTab === 'pending') {
+                list.innerHTML = filtered.map(q => `
+                    <div class="bg-white rounded-2xl p-5 sm:p-6 border border-amber-200 shadow-sm">
+                        <p class="font-bold text-lg text-slate-900 mb-3">${escapeHTML(q.text)}</p>
+                        <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                            <select id="admin-course-${q.id}" class="w-full sm:w-64 bg-white border border-slate-300 rounded-lg px-3 py-2 text-sm font-bold">
+                                ${state.courses.map(c => `<option value="${c.id}" ${c.id === q.courseId ? 'selected' : ''}>${escapeHTML(c.name)}</option>`).join('')}
+                            </select>
+                            <textarea id="admin-answer-${q.id}" rows="3" placeholder="اكتب الإجابة..." class="w-full bg-white border border-slate-300 rounded-xl px-4 py-2.5 text-sm"></textarea>
+                            <div class="flex justify-end gap-2">
+                                <button onclick="deleteQuestion('${q.id}')" class="px-4 py-2 text-sm font-bold text-rose-600 hover:bg-rose-50 rounded-xl">حذف</button>
+                                <button onclick="publishAnswer('${q.id}')" class="bg-primary-600 hover:bg-primary-700 text-white font-bold px-6 py-2 rounded-xl text-sm">نشر الإجابة</button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            } else {
+                list.innerHTML = filtered.map(q => {
+                    const course = state.courses.find(c => c.id === q.courseId);
+                    return `
+                        <div class="bg-white rounded-2xl p-5 border border-slate-200">
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="text-xs font-bold bg-primary-50 text-primary-700 px-3 py-1 rounded-full">${course ? escapeHTML(course.name) : 'دورة'}</span>
+                                <button onclick="deleteQuestion('${q.id}')" class="text-xs text-rose-500 font-bold">حذف</button>
+                            </div>
+                            <h4 class="font-bold text-slate-900 mb-2">${escapeHTML(q.text)}</h4>
+                            <p class="text-sm text-slate-600 bg-slate-50 p-3 rounded-xl">${escapeHTML(q.answer)}</p>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        window.publishAnswer = async (qId) => {
+            const answer = document.getElementById(`admin-answer-${qId}`).value.trim();
+            const courseId = document.getElementById(`admin-course-${qId}`).value;
+            if (!answer) return showToast('اكتب الإجابة أولاً', 'error');
+            const q = state.questions.find(item => item.id === qId);
+            if (!q) return;
+            q.answer = answer;
+            q.courseId = courseId;
+            q.status = 'answered';
+            q.answeredAt = 'الآن';
+            state.notifications.unshift({
+                id: 'n' + Date.now(),
+                courseId,
+                text: `تمت الإجابة على سؤال: ${q.text}`,
+                time: 'الآن',
+                read: false
+            });
+            await persistState();
+            showToast('تم نشر الإجابة وإرسال الإشعار.', 'success');
+        };
+
+        window.openCloudConfigModal = () => {
+            const chInput = document.getElementById('cloud-channel-input');
+            const cfgInput = document.getElementById('cloud-config-input');
+            if (chInput) chInput.value = getChannelId();
+            if (cfgInput) cfgInput.value = getFirebaseConfigRaw();
+            document.getElementById('cloud-config-modal').classList.remove('hidden');
+        };
+        window.closeCloudConfigModal = () => document.getElementById('cloud-config-modal').classList.add('hidden');
+        window.saveCloudConfig = async () => {
+            const ch = (document.getElementById('cloud-channel-input').value || '').trim();
+            const raw = (document.getElementById('cloud-config-input').value || '').trim();
+            if (ch && /^[a-zA-Z0-9_-]{4,64}$/.test(ch)) {
+                localStorage.setItem(CHANNEL_STORAGE_KEY, ch);
+            }
+            if (raw) {
+                try {
+                    const parsed = JSON.parse(raw);
+                    if (!parsed.projectId) return showToast('إعدادات Firebase يجب أن تحتوي على projectId', 'error');
+                    localStorage.setItem(FIREBASE_STORAGE_KEY, JSON.stringify(parsed));
+                } catch (_) {
+                    return showToast('صيغة JSON غير صحيحة', 'error');
+                }
+            }
+            closeCloudConfigModal();
+            setupDynamicManifest();
+            showToast('تم حفظ الإعدادات وجاري المزامنة...', 'success');
+            await initCloudAndState();
+        };
+
+        window.submitNewCourse = async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('new-course-name').value.trim();
+            const desc = document.getElementById('new-course-desc').value.trim();
+            if (!name) return;
+            state.courses.push({ id: 'c' + Date.now(), name, desc, icon: 'fa-book', color: 'bg-primary-900 text-gold-400 border border-gold-500/40' });
+            closeAddCourseModal();
+            currentAdminTab = 'courses';
+            switchAdminTab('courses');
+            await persistState();
+            showToast('تمت إضافة الدورة وحفظها.', 'success');
+        };
+
+        window.toggleNotifications = () => document.getElementById('notif-dropdown').classList.toggle('hidden');
+        window.markAllNotificationsRead = async () => {
+            state.notifications.forEach(n => n.read = true);
+            await persistState();
+        };
+        window.openNotification = async (notifId, courseId) => {
+            const n = state.notifications.find(item => item.id === notifId);
+            if (n) n.read = true;
+            document.getElementById('notif-dropdown').classList.add('hidden');
+            await persistState();
+            openCourse(courseId);
+        };
+
+        function renderNotifications() {
+            const list = document.getElementById('notif-list');
+            if (!state.notifications.length) {
+                list.innerHTML = `<div class="p-6 text-center text-sm text-slate-400">لا توجد إشعارات حالياً</div>`;
+                return;
+            }
+            list.innerHTML = state.notifications.map(n => `
+                <div onclick="openNotification('${n.id}', '${n.courseId}')" class="p-4 cursor-pointer hover:bg-slate-50 ${!n.read ? 'bg-primary-50/60' : ''}">
+                    <p class="text-sm ${!n.read ? 'font-bold text-slate-900' : 'text-slate-600'}">${escapeHTML(n.text)}</p>
+                    <span class="text-xs text-slate-400 mt-1 block">${n.time || ''}</span>
+                </div>
+            `).join('');
+        }
+
+        function updateBadges() {
+            const pending = state.questions.filter(q => q.status === 'pending').length;
+            const unread = state.notifications.filter(n => !n.read).length;
+            const tabBadge = document.getElementById('tab-pending-count');
+            if (tabBadge) tabBadge.textContent = pending;
+            const notifBadge = document.getElementById('notif-badge');
+            if (notifBadge) {
+                notifBadge.textContent = unread;
+                notifBadge.classList.toggle('hidden', unread === 0);
+            }
+        }
+
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const color = type === 'success' ? 'bg-slate-900 text-white' : (type === 'error' ? 'bg-rose-600 text-white' : 'bg-primary-700 text-white');
+            toast.className = `${color} px-5 py-3 rounded-2xl shadow-xl text-sm font-bold fade-in`;
+            toast.textContent = message;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3200);
+        }
+
+        function escapeHTML(str) {
+            return String(str || '').replace(/[&<>'"]/g, tag => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#39;', '"': '&quot;' }[tag]));
+        }
+
+        initCloudAndState();
+    </script>
+</body>
+</html>
